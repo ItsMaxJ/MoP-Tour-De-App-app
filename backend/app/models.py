@@ -19,14 +19,12 @@ class Line(db.Model):
 
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 	name: Mapped[str] = mapped_column(String(255), nullable=False)
-	number: Mapped[int] = mapped_column(nullable=False)
 	type: Mapped[str] = mapped_column(String(255), nullable=False)
 	color: Mapped[str] = mapped_column(String(255), nullable=False)
 	
 	def to_dict(self) -> dict[str, object]:
 		return {"id": self.id,
 				"name": self.name,
-				"number": self.number,
 				"type": self.type,
 				"color": self.color,
 				}

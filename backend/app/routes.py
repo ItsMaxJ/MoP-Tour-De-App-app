@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from sqlalchemy import select
 
 from .extensions import db
-from .models import Product, Stop
+from .models import Product, Stop, Line
 
 product_bp = Blueprint("products", __name__)
 stops_bp = Blueprint("stops", __name__)
@@ -17,11 +17,13 @@ from flask import current_app
 
 class LineData():
 	name: str
-	number: int
 	type: str
 	color: str
 
-
+@lines_bp.get("")
+def list_lines():
+  lines = db.session.scalars(select(Line).order_by(Line.id)).all()
+  return jsonify([line.to_dict() for line in lines]), 200
 
 class StopData(TypedDict):
 	name: str
