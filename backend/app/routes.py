@@ -21,6 +21,8 @@ class LineData():
 	type: str
 	color: str
 
+
+
 class StopData(TypedDict):
 	name: str
 	lines: list[str]
