@@ -74,3 +74,8 @@ async function getStop(id) {
   const res = await fetch(`${API_URL}/v1/stops/${id}`);
   return res.json();
 }
+
+async function getLines() {
+  const res = await fetch(`${API_URL}/v1/lines`);
+  return res.json();
+}

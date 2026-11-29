@@ -1,27 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Stops | Think different Academy MoP</title>
-    <link rel="icon" href="src/images/Think-different-Academy_LOGO_erb.png">
-    <link rel="stylesheet" href="src/stops.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta charset="UTF-8">
+	<title>Stops | Think different Academy MoP</title>
+	<link rel="icon" href="src/images/Think-different-Academy_LOGO_erb.png">
+	<link rel="stylesheet" href="src/stops.css">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
-    <div class="hlavicka">
-      <a href="index.html">
-        <img src="src/images/Think-different-Academy_LOGO_oficialni_1_dark-mode.png" id="logo" class="logo" alt="Think Different Academy">
-      </a>
-      <a class="stops" href="stops.html">Stops</a>
-    </div>
-    <div id="stop-details"></div>
-    <section id="stops-list-view">
-      <label class="search-label" for="stop-search">Search stops</label>
-      <input id="stop-search" type="search" placeholder="Type a stop name..." autocomplete="off">
-      <div id="stop-list"></div>
-    </section>
+	<div class="hlavicka">
+	  <a href="index.html">
+			<img src="src/images/Think-different-Academy_LOGO_oficialni_1_dark-mode.png" class="logo" alt="Think Different Academy">
+	  </a>
+	  <div class="header-actions">
+        <a class="stops" href="stops.html">Stops</a>
+        <a class="lines" href="lines.html">Lines</a>
+      </div>
+	</div>
+	<div id="stop-details"></div>
+	<section id="stops-list-view">
+	  <label class="search-label" for="stop-search">Search stops</label>
+	  <input id="stop-search" type="search" placeholder="Type a stop name..." autocomplete="off">
+	  <div id="stop-list"></div>
+	</section>
 
-    <script src="src/api.js"></script>
-    <script src="src/stopsMap.js"></script>
+	<script src="src/api.js"></script>
+	<script src="src/stopsMap.js"></script>
 </body>
 </html>
