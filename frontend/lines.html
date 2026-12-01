@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<title>Stops | Think different Academy MoP</title>
+	<title>Lines | Think different Academy MoP</title>
 	<link rel="icon" href="src/images/Think-different-Academy_LOGO_erb.png">
 	<link rel="stylesheet" href="src/lines.css">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,14 +13,17 @@
 			<img src="src/images/Think-different-Academy_LOGO_oficialni_1_dark-mode.png" class="logo" alt="Think Different Academy">
 	  </a>
 	  <div class="header-actions">
-        <a class="stops" href="stops.html">Stops</a>
-        <a class="lines" href="lines.html">Lines</a>
-      </div>
+			<a class="stops" href="stops.html">Stops</a>
+			<a class="lines" href="lines.html">Lines</a>
+    </div>
 	</div>
-
-	<div id="line-list"></div>
+	<section id="line-site-view"></section>
+	<section id="lines-list-view">
+		<div id="line-list"></div>
+	</section>
 
 	<script src="src/api.js"></script>
 	<script src="src/linesMap.js"></script>
+	<script src="src/renderingStops.js"></script>
 </body>
 </html>

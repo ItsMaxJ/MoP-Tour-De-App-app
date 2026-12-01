@@ -78,11 +78,6 @@ body {
   gap: 10px;
 }
 
-#stop-list img {
-  display: block;
-  width: 100%;
-}
-
 #stop-list a {
   display: block;
 }

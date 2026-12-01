@@ -20,10 +20,30 @@ class LineData():
 	type: str
 	color: str
 
+def check_line_id(rawId):
+	try:
+		id = int(rawId)
+	except:
+		return False, ["invalid stop id", 400]
+	if id < 1:
+		return False, ["invalid stop id", 400]
+	if db.session.get(Line, id) is None:
+		return False, ["line doesn't exist", 404]
+	return True, id
+
 @lines_bp.get("")
 def list_lines():
   lines = db.session.scalars(select(Line).order_by(Line.id)).all()
   return jsonify([line.to_dict() for line in lines]), 200
+
+@lines_bp.get("/<line_id>")
+def get_line(line_id):
+	state, data = check_line_id(line_id)
+	if state == False:
+		return jsonify({"error": data[0]}), data[1]
+	id = data
+	line = db.session.get(Line, id)
+	return jsonify(line.to_dict()), 200
 
 class StopData(TypedDict):
 	name: str
@@ -139,7 +159,8 @@ def getStop(stop_id):
 	state, data = check_stop_id(stop_id)
 	if state == False:
 		return jsonify({"error": data[0]}), data[1]
-	stop = db.session.get(Stop, data)
+	id = data
+	stop = db.session.get(Stop, id)
 	return jsonify(stop.to_dict()), 200
 
 @stops_bp.put("/<stop_id>")
