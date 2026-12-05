@@ -1,29 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<title>Lines | Think different Academy MoP</title>
-	<link rel="icon" href="src/images/Think-different-Academy_LOGO_erb.png">
-	<link rel="stylesheet" href="src/lines.css">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
-	<div class="hlavicka">
-	  <a href="index.html">
-			<img src="src/images/Think-different-Academy_LOGO_oficialni_1_dark-mode.png" class="logo" alt="Think Different Academy">
-	  </a>
-	  <div class="header-actions">
-			<a class="stops" href="stops.html">Stops</a>
-			<a class="lines" href="lines.html">Lines</a>
-    </div>
-	</div>
-	<section id="line-site-view"></section>
-	<section id="lines-list-view">
-		<div id="line-list"></div>
-	</section>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Lines | Think different Academy MoP</title>
+		<link rel="icon" href="src/images/TdA_logo_erb.png">
+		<link rel="stylesheet" href="src/common.css">
+		<link rel="stylesheet" href="src/lines.css">
+		<link rel="stylesheet" href="src/stops.css">
+	</head>
+	<body>
+		<div class="header">
+			<a href="index.html"><img src="src/images/TdA_logo_darkMode.png" class="logo" alt="Think Different Academy"></a>
+			<div class="header-actions">
+				<a class="stops mouse-hover" href="stops.html">Stops</a>
+				<a class="lines mouse-hover" href="lines.html">Lines</a>
+			</div>
+		</div>
+		<section id="line-site-view"></section>
+		<section id="lines-list-view">
+			<input id="line-search" type="search" placeholder="Type a stop name..." autocomplete="off">
+			<div id="line-list"></div>
+		</section>
 
-	<script src="src/api.js"></script>
-	<script src="src/linesMap.js"></script>
-	<script src="src/renderingStops.js"></script>
-</body>
+		<script src="src/api.js"></script>
+		<script src="src/renderingStops.js"></script>
+		<script src="src/renderingLines.js"></script>
+		<script src="src/linesMap.js"></script>
+	</body>
 </html>
