@@ -18,16 +18,18 @@ class Line(db.Model):
 	__tablename__: str = "line"
 
 	id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+	number: Mapped[str] = mapped_column(String(20), nullable=False)
 	name: Mapped[str] = mapped_column(String(255), nullable=False)
 	type: Mapped[str] = mapped_column(String(255), nullable=False)
 	color: Mapped[str] = mapped_column(String(255), nullable=False)
 	
 	def to_dict(self) -> dict[str, object]:
 		return {"id": self.id,
-				"name": self.name,
-				"type": self.type,
-				"color": self.color,
-				}
+						"number": self.number,
+						"name": self.name,
+						"type": self.type,
+						"color": self.color,
+						}
 		
 class Stop(db.Model):
 	__tablename__: str = "stops"

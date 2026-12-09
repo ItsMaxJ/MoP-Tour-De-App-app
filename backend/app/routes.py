@@ -1,5 +1,6 @@
 from typing import Any, TypedDict
 from urllib.parse import urlsplit
+import re
 
 from flask import Blueprint, jsonify, request
 from sqlalchemy import select
@@ -14,50 +15,36 @@ lines_bp = Blueprint("lines", __name__)
 import hmac
 from flask import current_app
 
-
-class LineData():
-	name: str
-	type: str
-	color: str
-
-def check_line_id(rawId):
-	try:
-		id = int(rawId)
-	except:
-		return False, ["invalid stop id", 400]
-	if id < 1:
-		return False, ["invalid stop id", 400]
-	if db.session.get(Line, id) is None:
-		return False, ["line doesn't exist", 404]
-	return True, id
-
-@lines_bp.get("")
-def list_lines():
-  lines = db.session.scalars(select(Line).order_by(Line.id)).all()
-  return jsonify([line.to_dict() for line in lines]), 200
-
-@lines_bp.get("/<line_id>")
-def get_line(line_id):
-	state, data = check_line_id(line_id)
-	if state == False:
-		return jsonify({"error": data[0]}), data[1]
-	id = data
-	line = db.session.get(Line, id)
-	return jsonify(line.to_dict()), 200
-
-class StopData(TypedDict):
-	name: str
-	lines: list[str]
-	is_transfer: bool
-	transfer_lines: list[str]
-	x: float
-	y: float
-	wheelchair_accessible: bool
-	has_shelter: bool
-	has_bench: bool
-	has_ticket_machine: bool
-	has_display: bool
-	image_url: str
+def checkData(data, requirements):
+	for name in data:
+		if name not in requirements.keys():
+			return False, ("invalid input data", 400)
+	for info in requirements:
+		if data.get(info) is None:
+			if requirements[info]["required"] == False:
+				data[info] = None
+			else:
+				return False, ("invalid input data", 400)
+		else:
+			if isinstance(data[info], requirements[info]["type"]):
+				if requirements[info].get("maxChars") is not None:
+					if not len(data[info]) <= requirements[info]["maxChars"]:
+						return False, ("invalid input data", 400)
+				if requirements[info].get("minChars") is not None:
+					if not len(data[info]) >= requirements[info]["minChars"]:
+						return False, ("invalid input data", 400)
+				if requirements[info].get("other_musts") is not None:
+					for must in requirements[info].get("other_musts"):
+						if must == "validURL":
+							if not is_valid_image_url(data[info]):
+								return False, ("invalid input data", 400)
+						elif must == "hexColor":
+							if re.fullmatch(r"#[0-9A-Fa-f]{6}", data[info]) is None:
+								return False, ("Invalid input data", 400)
+			else:
+				return False, ("invalid input data", 400)
+  
+	return True, {name: data[name] for name in requirements}
 
 def is_valid_image_url(path: str) -> bool:
 	if path.startswith("src/images/stopsImages/"):
@@ -80,6 +67,104 @@ def is_valid_image_url(path: str) -> bool:
 	except ValueError:
 		return False
 
+# ---------------------------line-----------------------------------
+
+def extract_line():
+	data: dict[str, Any] = request.get_json(silent=True) or {}
+	dataRequirements = {
+						"name": {"type": str, "minChars": 1, "maxChars": 255, "required": True},
+						"number": {"type": str, "minChars": 1, "maxChars": 20, "required": True},
+						"type": {"type": str, "minChars": 1, "maxChars": 50, "required": True},
+						"color": {"type": str, "minChars": 7, "maxChars": 7, "required": True, "other_musts": ["hexColor"]},
+						}
+	return checkData(data, dataRequirements)
+
+def check_line_id(rawId):
+	try:
+		id = int(rawId)
+	except:
+		return False, ["invalid line id", 400]
+	if id < 1:
+		return False, ["invalid line id", 400]
+	if db.session.get(Line, id) is None:
+		return False, ["line doesn't exist", 404]
+	return True, id
+
+@lines_bp.before_request
+def requireAdminKey():
+	if request.method not in ["PUT", "DELETE", "POST"]:
+		return None
+	scheme, separator, token = request.headers.get("Authorization", "").partition(" ")
+	admin_key = current_app.config.get("ADMIN_API_KEY", "")
+	if (
+		scheme.lower() != "bearer"
+		or not separator
+		or not admin_key
+		or not hmac.compare_digest(token, admin_key)
+	):
+		return jsonify({"error": "Unauthorized"}), 401
+
+	return None
+
+@lines_bp.get("")
+def getLines():
+	lines = db.session.scalars(select(Line).order_by(Line.id)).all()
+	return jsonify([line.to_dict() for line in lines]), 200
+
+@lines_bp.get("/<line_id>")
+def getLine(line_id):
+	state, data = check_line_id(line_id)
+	if state == False:
+		return jsonify({"error": data[0]}), data[1]
+	id = data
+	line = db.session.get(Line, id)
+	return jsonify(line.to_dict()), 200
+
+@lines_bp.post("")
+def createLine():
+	state, data = extract_line()
+	if state is False:
+		return jsonify({"error": data[0]}), data[1]
+	line = Line()
+		
+	for d in data:
+		setattr(line, d, data[d])
+
+	db.session.add(line)
+	db.session.commit()
+	
+	return line.to_dict(), 201
+
+@lines_bp.put("/<line_id>")
+def updateLine(line_id):
+	state, data = check_line_id(line_id)
+	if state == False:
+		return jsonify({"error": data[0]}), data[1]
+	id = data
+	line = db.session.get(Line, id)
+	state, data = extract_line()
+	if state is False:
+		return jsonify({"error": data[0]}), data[1]
+  
+	for d in data:
+		setattr(line, d, data[d])
+  
+	db.session.commit()
+	return jsonify(line.to_dict()), 200
+
+@lines_bp.delete("/<line_id>")
+def deleteLine(line_id):
+	state, data = check_line_id(line_id)
+	if state == False:
+		return jsonify({"error": data[0]}), data[1]
+	id = data
+	line = db.session.get(Line, id)
+	db.session.delete(line)
+	db.session.commit()
+	return "", 204
+
+# --------------------------------stop-------------------------------------
+
 def check_stop_id(rawId):
 	try:
 		id = int(rawId)
@@ -91,47 +176,22 @@ def check_stop_id(rawId):
 		return False, ["stop doesn't exist", 404]
 	return True, id
 
-def check_and_extract_stop():
+def extract_stop():
 	data: dict[str, Any] = request.get_json(silent=True) or {}
 	dataRequirements = {"name": {"type": str, "minChars": 1, "maxChars": 255, "required": True},
-						"lines": {"type": list[str], "required": True},
-						"is_transfer": {"type": bool, "required": True},
-						"transfer_lines": {"type": list[str], "required": True},
-						"x": {"type": float, "required": True},
-						"y": {"type": float, "required": True},
-						"wheelchair_accessible": {"type": bool, "required": True},
-						"has_shelter": {"type": bool, "required": True},
-						"has_bench": {"type": bool, "required": True},
-						"has_ticket_machine": {"type": bool, "required": True},
-						"has_display": {"type": bool, "required": True},
-						"image_url": {"type": str, "maxChars": 255, "required": False, "other_musts": ["validURL"]},
-						}
-	for name in data:
-		if name not in dataRequirements.keys():
-			return False, ("invalid input data", 400)
-	for info in dataRequirements:
-		if data.get(info) is None:
-			if dataRequirements[info]["required"] == False:
-				data[info] = None
-			else:
-				return False, ("invalid input data", 400)
-		else:
-			if isinstance(data[info], dataRequirements[info]["type"]):
-				if dataRequirements[info].get("maxChars") is not None:
-					if not len(data[info]) <= dataRequirements[info]["maxChars"]:
-						return False, ("invalid input data", 400)
-				if dataRequirements[info].get("minChars") is not None:
-					if not len(data[info]) >= dataRequirements[info]["minChars"]:
-						return False, ("invalid input data", 400)
-				if dataRequirements[info].get("other_musts") is not None:
-					for must in dataRequirements[info].get("other_musts"):
-						if must == "validURL":
-							if not is_valid_image_url(data[info]):
-								return False, ("invalid input data", 400)
-			else:
-				return False, ("invalid input data", 400)
-
-	return True, {name: data[name] for name in dataRequirements}
+											"lines": {"type": list[str], "required": True},
+											"is_transfer": {"type": bool, "required": True},
+											"transfer_lines": {"type": list[str], "required": True},
+											"x": {"type": float, "required": True},
+											"y": {"type": float, "required": True},
+											"wheelchair_accessible": {"type": bool, "required": True},
+											"has_shelter": {"type": bool, "required": True},
+											"has_bench": {"type": bool, "required": True},
+											"has_ticket_machine": {"type": bool, "required": True},
+											"has_display": {"type": bool, "required": True},
+											"image_url": {"type": str, "maxChars": 255, "required": False, "other_musts": ["validURL"]},
+											}
+	return checkData(data, dataRequirements)
 
 @stops_bp.before_request
 def requireAdminKey():
@@ -168,8 +228,9 @@ def updateStop(stop_id):
 	state, data = check_stop_id(stop_id)
 	if state == False:
 		return jsonify({"error": data[0]}), data[1]
-	stop = db.session.get(Stop, data)
-	state, data = check_and_extract_stop()
+	id = data
+	stop = db.session.get(Stop, id)
+	state, data = extract_stop()
 	if state is False:
 		return jsonify({"error": data[0]}), data[1]
 
@@ -191,7 +252,7 @@ def deleteStop(stop_id):
 
 @stops_bp.post("")
 def createStop():
-	state, data = check_and_extract_stop()
+	state, data = extract_stop()
 	if state is False:
 		return jsonify({"error": data[0]}), data[1]
 	stop = Stop()
@@ -204,6 +265,7 @@ def createStop():
 	
 	return stop.to_dict(), 201
 
+# -----------------------------------product----------------------------------------
 
 class ProductData(TypedDict):
 	name: str

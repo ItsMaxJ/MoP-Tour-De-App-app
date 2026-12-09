@@ -1,4 +1,4 @@
-id,name,type,color
-1,A,bus,green
-2,B,bus,blue
-3,C,bus,red
+id,name,number,type,color
+1,A,3,metro,#008808
+2,B,540,metro,#f6d32d
+3,C,93,metro,#e01b24

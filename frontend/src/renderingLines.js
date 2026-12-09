@@ -23,7 +23,7 @@ function showLinesSite(container, lines, query = "") {
         a.classList.add("mouse-hover");
         lineName.innerText = "Line " + matchingLines[i].name;
         a.appendChild(lineName);
-        const infoList = ["color", "type", "id"];
+        const infoList = ["number", "color", "type", "id"];
         for (const info in infoList) {
             const p = document.createElement("p");
             p.innerText = infoList[info] + ": " + matchingLines[i][infoList[info]];
@@ -52,7 +52,7 @@ function showLineSite(container, line, allStops) {
     const lineName = document.createElement("h2");
     lineName.innerText = "Line " + line.name;
     lineInfo.appendChild(lineName);
-    const infoList = ["color", "type", "id"];
+    const infoList = ["number", "color", "type", "id"];
     for (const info in infoList) {
         const p = document.createElement("p");
         p.innerText = infoList[info] + ": " + line[infoList[info]];
