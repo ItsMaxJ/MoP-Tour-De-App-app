@@ -25,7 +25,7 @@ def create_app():
 
     @app.cli.command("seed")
     def seed_command():
-        seedLines()
-        seedStops()
+        hardIdToId = seedStops()
+        seedLines(hardIdToId)
 
     return app

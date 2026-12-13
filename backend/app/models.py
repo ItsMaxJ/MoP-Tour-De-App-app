@@ -22,6 +22,7 @@ class Line(db.Model):
 	name: Mapped[str] = mapped_column(String(255), nullable=False)
 	type: Mapped[str] = mapped_column(String(255), nullable=False)
 	color: Mapped[str] = mapped_column(String(255), nullable=False)
+	routes: Mapped[list[int]] = mapped_column(JSON, nullable=False, default=list)
 	
 	def to_dict(self) -> dict[str, object]:
 		return {"id": self.id,
@@ -30,6 +31,8 @@ class Line(db.Model):
 						"type": self.type,
 						"color": self.color,
 						}
+	def to_detail_dict(self) -> dict[str, object]:
+		return {**self.to_dict(), "routes": self.routes}
 		
 class Stop(db.Model):
 	__tablename__: str = "stops"

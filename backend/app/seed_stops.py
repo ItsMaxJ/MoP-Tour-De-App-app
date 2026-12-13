@@ -31,9 +31,19 @@ def auto_cast_row(model, row: dict) -> dict:
 def seedStops():
     csv_path = Path(__file__).resolve().parents[1] / "data" / "stops.csv"
     with csv_path.open(newline="", encoding="utf-8") as csvfile:
-        rows = csv.DictReader(csvfile)
-        stops = [Stop(**auto_cast_row(Stop, row)) for row in rows]
-
+        rows = list(csv.DictReader(csvfile))
+    
+    stops_to_create = []
+    hardIds = []
+    for row in rows:
+        hardIds.append(int(row.pop("hardId")))
+        stops_to_create.append(Stop(**auto_cast_row(Stop, row)))
+    
     db.session.execute(db.delete(Stop))
-    db.session.add_all(stops)
+    db.session.add_all(stops_to_create)
+    db.session.flush()
+    
+    hardId_to_db_id = dict(zip(hardIds, [s.id for s in stops_to_create]))
+    
     db.session.commit()
+    return hardId_to_db_id

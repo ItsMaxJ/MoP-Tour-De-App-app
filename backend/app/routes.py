@@ -20,26 +20,28 @@ def checkData(data, requirements):
 		if name not in requirements.keys():
 			return False, ("invalid input data", 400)
 	for info in requirements:
-		if data.get(info) is None:
-			if requirements[info]["required"] == False:
-				data[info] = None
+		req = requirements[info]
+		value = data.get(info)
+		if value is None:
+			if req["required"] == False:
+				value = req.get("default")
 			else:
 				return False, ("invalid input data", 400)
 		else:
-			if isinstance(data[info], requirements[info]["type"]):
-				if requirements[info].get("maxChars") is not None:
-					if not len(data[info]) <= requirements[info]["maxChars"]:
+			if isinstance(value, req["type"]):
+				if req.get("maxChars") is not None:
+					if not len(value) <= req["maxChars"]:
 						return False, ("invalid input data", 400)
-				if requirements[info].get("minChars") is not None:
-					if not len(data[info]) >= requirements[info]["minChars"]:
+				if req.get("minChars") is not None:
+					if not len(value) >= req["minChars"]:
 						return False, ("invalid input data", 400)
-				if requirements[info].get("other_musts") is not None:
-					for must in requirements[info].get("other_musts"):
+				if req.get("other_musts") is not None:
+					for must in req.get("other_musts"):
 						if must == "validURL":
-							if not is_valid_image_url(data[info]):
+							if not is_valid_image_url(value):
 								return False, ("invalid input data", 400)
 						elif must == "hexColor":
-							if re.fullmatch(r"#[0-9A-Fa-f]{6}", data[info]) is None:
+							if re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is None:
 								return False, ("Invalid input data", 400)
 			else:
 				return False, ("invalid input data", 400)
@@ -69,6 +71,10 @@ def is_valid_image_url(path: str) -> bool:
 
 # ---------------------------line-----------------------------------
 
+class RouteObject:
+    id: int
+    direction: str
+
 def extract_line():
 	data: dict[str, Any] = request.get_json(silent=True) or {}
 	dataRequirements = {
@@ -76,6 +82,7 @@ def extract_line():
 						"number": {"type": str, "minChars": 1, "maxChars": 20, "required": True},
 						"type": {"type": str, "minChars": 1, "maxChars": 50, "required": True},
 						"color": {"type": str, "minChars": 7, "maxChars": 7, "required": True, "other_musts": ["hexColor"]},
+						"routes": {"type": RouteObject, "required": False, "default": None}
 						}
 	return checkData(data, dataRequirements)
 
@@ -118,17 +125,15 @@ def getLine(line_id):
 		return jsonify({"error": data[0]}), data[1]
 	id = data
 	line = db.session.get(Line, id)
-	return jsonify(line.to_dict()), 200
+	return jsonify(line.to_detail_dict()), 200
 
 @lines_bp.post("")
 def createLine():
 	state, data = extract_line()
 	if state is False:
 		return jsonify({"error": data[0]}), data[1]
-	line = Line()
-		
-	for d in data:
-		setattr(line, d, data[d])
+
+	line = Line(**data)
 
 	db.session.add(line)
 	db.session.commit()
@@ -189,7 +194,7 @@ def extract_stop():
 											"has_bench": {"type": bool, "required": True},
 											"has_ticket_machine": {"type": bool, "required": True},
 											"has_display": {"type": bool, "required": True},
-											"image_url": {"type": str, "maxChars": 255, "required": False, "other_musts": ["validURL"]},
+											"image_url": {"type": str, "maxChars": 255, "required": False, "other_musts": ["validURL"], "default": ""},
 											}
 	return checkData(data, dataRequirements)
 
