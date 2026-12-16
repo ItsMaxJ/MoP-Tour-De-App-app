@@ -23,29 +23,50 @@ def checkData(data, requirements):
 		req = requirements[info]
 		value = data.get(info)
 		if value is None:
-			if req["required"] == False:
-				value = req.get("default")
+			if req.get("required") == False:
+				data[info] = req.get("default")
 			else:
 				return False, ("invalid input data", 400)
 		else:
-			if isinstance(value, req["type"]):
-				if req.get("maxChars") is not None:
-					if not len(value) <= req["maxChars"]:
-						return False, ("invalid input data", 400)
-				if req.get("minChars") is not None:
-					if not len(value) >= req["minChars"]:
-						return False, ("invalid input data", 400)
-				if req.get("other_musts") is not None:
-					for must in req.get("other_musts"):
-						if must == "validURL":
-							if not is_valid_image_url(value):
-								return False, ("invalid input data", 400)
-						elif must == "hexColor":
-							if re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is None:
-								return False, ("Invalid input data", 400)
-			else:
+			# type check
+			expected_type = req["type"]
+			if not isinstance(value, expected_type):
 				return False, ("invalid input data", 400)
-  
+			
+			# length check
+			if req.get("maxChars") is not None:
+				if not len(value) <= req["maxChars"]:
+					return False, ("invalid input data", 400)
+			if req.get("minChars") is not None:
+				if not len(value) >= req["minChars"]:
+					return False, ("invalid input data", 400)
+			
+			# list items check
+			if expected_type is list and "items" in req:
+				item_schema = req["items"]
+				for i, item in enumerate(value):
+					if not isinstance(item, dict):
+						return False, (f"{info}[{i}] has to be object", 400)
+					ok, result = checkData(item, item_schema)
+					if not ok:
+						return False, (f"{info}[{i}]: {result[0]}", result[1])
+			
+			# dict check
+			if expected_type is dict and "schema" in req:
+				ok, result = checkData(value, req["schema"])
+				if not ok:
+					return False, (f"{info}: {result[0]}", result[1])
+			
+			# custom checks
+			if req.get("other_musts") is not None:
+				for must in req.get("other_musts"):
+					if must == "validURL":
+						if not is_valid_image_url(value):
+							return False, ("invalid input data", 400)
+					elif must == "hexColor":
+						if re.fullmatch(r"#[0-9A-Fa-f]{6}", value) is None:
+							return False, ("Invalid input data", 400)
+	
 	return True, {name: data[name] for name in requirements}
 
 def is_valid_image_url(path: str) -> bool:
@@ -71,10 +92,6 @@ def is_valid_image_url(path: str) -> bool:
 
 # ---------------------------line-----------------------------------
 
-class RouteObject:
-    id: int
-    direction: str
-
 def extract_line():
 	data: dict[str, Any] = request.get_json(silent=True) or {}
 	dataRequirements = {
@@ -82,7 +99,11 @@ def extract_line():
 						"number": {"type": str, "minChars": 1, "maxChars": 20, "required": True},
 						"type": {"type": str, "minChars": 1, "maxChars": 50, "required": True},
 						"color": {"type": str, "minChars": 7, "maxChars": 7, "required": True, "other_musts": ["hexColor"]},
-						"routes": {"type": RouteObject, "required": False, "default": None}
+						"routes": {"type": list, "required": False, "default": [], "in": {
+        			"id": {"type": int, "required": True},
+           		"direction": {"type": str, "minChars": 1, "maxChars": 255, "required": True}
+            	}
+						},
 						}
 	return checkData(data, dataRequirements)
 

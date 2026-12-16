@@ -22,7 +22,7 @@ class Line(db.Model):
 	name: Mapped[str] = mapped_column(String(255), nullable=False)
 	type: Mapped[str] = mapped_column(String(255), nullable=False)
 	color: Mapped[str] = mapped_column(String(255), nullable=False)
-	routes: Mapped[list[int]] = mapped_column(JSON, nullable=False, default=list)
+	routes: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
 	
 	def to_dict(self) -> dict[str, object]:
 		return {"id": self.id,
