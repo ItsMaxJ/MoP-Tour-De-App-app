@@ -6,8 +6,8 @@ const stopsListView = document.getElementById("stops-list-view");
 async function initializeStops() {
     const stops = await getStops();
     renderStopImages(list, stops);
-    searchInput.addEventListener("input", () => {
-        renderStopImages(list, stops, searchInput.value);
+    lineSearchInput.addEventListener("input", () => {
+        renderStopImages(list, stops, lineSearchInput.value);
     });
 }
 

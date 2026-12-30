@@ -1,25 +1,3 @@
-@font-face {
-  font-family: 'Dosis';
-  src: url('./fonts/Dosis-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  padding: 32px;
-  background: #1a1a1a;
-  color: #ccc;
-  min-height: 100vh;
-  width: 720px;
-  margin: 0 auto;
-}
 
 h1 {
   margin-bottom: 24px;
@@ -98,39 +76,4 @@ button:hover {
 p {
   color: #555;
   font-size: 14px;
-}
-
-.hlavicka {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-.logo {
-  display: block;
-  margin: 0;
-  height: auto;
-  margin-left: -300px;
-  width: 200px;
-}
-.lines,
-.stops {
-  display: block;
-  margin: 0;
-  margin-right: -200px;
-  border: 1px solid #91F5AD !important;
-  background-color: #91F5AD !important;
-  padding: 6px 14px !important;
-  border-radius: 6px;
-  text-decoration: none;
-  color: #0257A5;
-  font-weight: 600;
-  box-shadow: 0 0px 12px #0070BB;
-}
-.header-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
 }
