@@ -11,6 +11,7 @@ Tato složka obsahuje tři části:
 - `caddy/`: reverzní proxy pro produkci (Tour de Cloud). Lokální vývoj ji nepoužívá.
 
 Spuštění všeho lokálně:
+bimbimbambam
 
 ```bash
 docker compose up
