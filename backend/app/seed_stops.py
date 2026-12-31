@@ -44,6 +44,7 @@ def seedStops():
     db.session.flush()
     
     hardId_to_db_id = dict(zip(hardIds, [s.id for s in stops_to_create]))
+    db_id_to_name = {s.id: s.name for s in stops_to_create}
     
     db.session.commit()
-    return hardId_to_db_id
+    return hardId_to_db_id, db_id_to_name
