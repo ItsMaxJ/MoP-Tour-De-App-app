@@ -23,10 +23,9 @@ function renderStopImages(container, stops, query = "") {
 		name.innerText = stop.name;
 		name.classList.add("stop-name-text");
 		a.appendChild(name);
-		a.style.cursor = "pointer";
 		a.addEventListener("click", async () => {
 			const url = new URL("/stops", window.location.origin);
-			url.searchParams.set("id", stop.id);
+			url.searchParams.set("stop", stop.id);
 			window.location.href = url;
 		});
 		stopDiv.appendChild(a);
@@ -35,7 +34,6 @@ function renderStopImages(container, stops, query = "") {
 		lineLink.classList.add("mouse-hover");
 		const p = document.createElement("p");p.innerText = "→ " + stop.lines;
 		lineLink.appendChild(p);
-		lineLink.style.cursor = "pointer";
 		lineLink.addEventListener("click", async () => {
 			const url = new URL("/lines", window.location.origin);
 			url.searchParams.set("search", stop.lines);

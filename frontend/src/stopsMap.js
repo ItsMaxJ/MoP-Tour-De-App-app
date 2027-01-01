@@ -11,12 +11,15 @@ async function initializeStops() {
     });
 }
 
-const params = new URLSearchParams(window.location.search);const stopId = Number(params.get("id"));
-if (stopId) {
-    stopsListView.hidden = true;
-    renderStop(stopId, stopDetails);
-}
-else {
-    stopsListView.hidden = false;
-    initializeStops();
-}
+const params = new URLSearchParams(window.location.search);const stopId = Number(params.get("stop"));
+
+(async () => {
+    if (stopId) {
+        stopsListView.hidden = true;
+        await renderStop(stopId, stopDetails);
+    }
+    else {
+        stopsListView.hidden = false;
+        await initializeStops();
+    }
+})();

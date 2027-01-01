@@ -61,6 +61,7 @@ body {
 .mouse-hover {
 	/* display: inline-block; */
 	transition: transform 0.2s ease;
+  cursor: pointer;
 }
 .mouse-hover:hover {
 	transform: translateY(-4px);

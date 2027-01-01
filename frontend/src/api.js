@@ -78,6 +78,14 @@ async function getStop(id) {
   return res.json();
 }
 
+async function getStopLines(stop_id) {
+  const res = await fetch(`${API_URL}/v1/stops/${stop_id}/lines`);
+  if (res.status === 404) {
+    return null;
+  }
+  return res.json();
+}
+
 async function getLines() {
   const res = await fetch(`${API_URL}/v1/lines`);
   return res.json();

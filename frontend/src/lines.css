@@ -17,6 +17,13 @@
   font: inherit;
 }
 
+.line-dir-div {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+}
+
 /* .line-stop-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
