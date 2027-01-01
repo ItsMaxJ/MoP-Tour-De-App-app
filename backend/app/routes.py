@@ -234,7 +234,24 @@ def requireAdminKey():
 		return jsonify({"error": "Unauthorized"}), 401
 
 	return None
-	
+
+@stops_bp.get("/<stop_id>/lines")
+def getStopLines(stop_id):
+    state, data = check_stop_id(stop_id)
+    if state == False:
+        return jsonify({"error": data[0]}), data[1]
+    id = data
+    
+    stop = db.session.get(Stop, id)
+    
+    lines_dict = {}
+    for rs in stop.route_stops:
+        line = rs.route.line
+        if line.id not in lines_dict:
+            lines_dict[line.id] = line
+    
+    return jsonify([line.to_detail_dict() for line in lines_dict.values()]), 200
+
 @stops_bp.get("")
 def list_stops():
 	stops = db.session.scalars(select(Stop).order_by(Stop.id)).all()

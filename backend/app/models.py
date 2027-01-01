@@ -27,6 +27,13 @@ class Journey(db.Model):
     direction: Mapped[Direction] = mapped_column(SQLEnum(Direction), nullable=False)
     
     line: Mapped["Line"] = relationship(back_populates="journeys")
+    
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "line_id": self.line_id,
+            "direction": self.direction.value
+        }
 
 class Route(db.Model):
     __tablename__: str = "route"
@@ -45,13 +52,7 @@ class Route(db.Model):
         return {
             "id": self.id,
             "name": self.name,
-            "stops": [{
-                "id": rs.stop.id,
-                "name": rs.stop.name,
-                "position": rs.position,
-                "x": rs.stop.x,
-                "y": rs.stop.y
-            } for rs in self.route_stops]
+            "stops": [rs.to_dict() for rs in self.route_stops]
         }
 
 class RouteStop(db.Model):
@@ -67,6 +68,15 @@ class RouteStop(db.Model):
     __table_args__ = (
         UniqueConstraint("route_id", "position", name="uq_route_position"),
     )
+    
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.stop.id,
+            "name": self.stop.name,
+            "position": self.position,
+            "x": self.stop.x,
+            "y": self.stop.y
+        }
 
 class Line(db.Model):
     __tablename__: str = "line"
@@ -81,14 +91,20 @@ class Line(db.Model):
     routes: Mapped[list["Route"]] = relationship(back_populates="line", cascade="all, delete-orphan")
     
     def to_dict(self) -> dict[str, object]:
-        return {"id": self.id,
-                        "number": self.number,
-                        "name": self.name,
-                        "type": self.type,
-                        "color": self.color,
-                        }
+        return {
+            "id": self.id,
+            "number": self.number,
+            "name": self.name,
+            "type": self.type,
+            "color": self.color
+        }
+    
     def to_detail_dict(self) -> dict[str, object]:
-        return {**self.to_dict(), "routes": [r.to_dict() for r in self.routes]}
+        return {
+            **self.to_dict(),
+            "routes": [r.to_dict() for r in self.routes],
+            "journeys": [j.to_dict() for j in self.journeys]
+        }
 
 class Stop(db.Model):
     __tablename__: str = "stop"
@@ -110,17 +126,18 @@ class Stop(db.Model):
     route_stops: Mapped[list["RouteStop"]] = relationship(back_populates="stop")
     
     def to_dict(self) -> dict[str, object]:
-        return {"id": self.id,
-                "name": self.name,
-                "lines": self.lines,
-                "is_transfer": self.is_transfer,
-                "transfer_lines": self.transfer_lines,
-                "x": self.x,
-                "y": self.y,
-                "wheelchair_accessible":  self.wheelchair_accessible,
-                "has_shelter": self.has_shelter,
-                "has_bench": self.has_bench,
-                "has_ticket_machine": self.has_ticket_machine,
-                "has_display": self.has_display,
-                "image_url": self.image_url,
-                }
+        return {
+            "id": self.id,
+            "name": self.name,
+            "lines": self.lines,
+            "is_transfer": self.is_transfer,
+            "transfer_lines": self.transfer_lines,
+            "x": self.x,
+            "y": self.y,
+            "wheelchair_accessible":  self.wheelchair_accessible,
+            "has_shelter": self.has_shelter,
+            "has_bench": self.has_bench,
+            "has_ticket_machine": self.has_ticket_machine,
+            "has_display": self.has_display,
+            "image_url": self.image_url,
+        }
